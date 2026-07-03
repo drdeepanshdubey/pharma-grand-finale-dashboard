@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrated C-Suite Decision Package</title>
+<style>
+:root{--accent:#12365c;--accent2:#0a1c30;--ink:#1f2733;--mute:#6b7688;--grid:#e6e9ef;
+ --bg:#f5f7fb;--card:#ffffff;--line:#e7ebf2;--soft:#f0f3f9;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+ background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:linear-gradient(180deg,var(--accent),var(--accent2));
+ color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+.side__brand{font-weight:800;font-size:15px;letter-spacing:.3px;line-height:1.25;margin-bottom:2px}
+.side__tag{font-size:10.5px;opacity:.8;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:16px}
+.nav__i{display:block;padding:7px 11px;border-radius:7px;font-size:12.5px;color:#fff;opacity:.82;
+ transition:.15s;border-left:2px solid transparent}
+.nav__i:hover{background:rgba(255,255,255,.13);opacity:1}
+.nav__i.on{background:rgba(255,255,255,.18);opacity:1;font-weight:600;border-left-color:#fff}
+.side__foot{margin-top:auto;font-size:10px;opacity:.7;padding-top:16px;line-height:1.6}
+/* main */
+.main{padding:0 0 60px}
+.top{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;padding:30px 40px 34px}
+.top__kick{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;opacity:.82;font-weight:600}
+.top__h{font-size:26px;font-weight:800;margin:8px 0 4px;letter-spacing:-.3px}
+.top__s{font-size:13.5px;opacity:.9;max-width:900px}
+.top__brand{margin-top:14px;font-size:11px;opacity:.8;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
+.wrap{padding:26px 40px 0}
+.sec{margin-bottom:34px;scroll-margin-top:12px}
+.sec__h{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
+.sec__n{font-size:11px;font-weight:700;color:var(--accent);background:var(--soft);border:1px solid var(--line);
+ border-radius:6px;padding:2px 8px;letter-spacing:.5px}
+.sec__t{font-size:19px;font-weight:750;letter-spacing:-.2px;margin:0}
+.sec__d{color:var(--mute);font-size:12.5px;margin:2px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+ box-shadow:0 1px 2px rgba(20,30,50,.04)}
+.card + .card{margin-top:16px}
+.card__t{font-size:13.5px;font-weight:700;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+.card__d{color:var(--mute);font-size:11.5px;margin:0 0 14px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.kpis6{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 15px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.kpi--good::before{background:#2fa96b}.kpi--warn::before{background:#e79a26}.kpi--bad::before{background:#d1495b}
+.kpi--info::before{background:#2f6df0}
+.kpi__label{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.kpi__value{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:3px 0 1px}
+.kpi__sub{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:6px;min-height:15px}
+.spark{width:76px;height:22px;color:var(--accent);margin-left:auto}
+/* chart text */
+.chart{width:100%;height:auto;display:block}
+.chart .ax{font-size:9.5px;fill:var(--mute)}
+.chart .cat{font-size:10px;fill:var(--ink)}
+.chart .val{font-size:9.5px;fill:var(--mute);font-weight:600}
+.chart .hm{font-size:9.5px;font-weight:600}
+.chart .quad{font-size:10.5px;fill:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.chart .bub{font-size:9px;fill:#fff;font-weight:700}
+.chart .axtitle{font-size:11px;fill:var(--ink);font-weight:600}
+.donut{width:190px;height:190px;flex:none}
+.donut-c{font-size:20px;font-weight:800;fill:var(--ink)}.donut-s{font-size:10px;fill:var(--mute)}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut-legend{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.lg{display:inline-flex;align-items:center;gap:7px}.lg__d{width:11px;height:11px;border-radius:3px;display:inline-block}
+.gauge{width:150px;height:auto}.gauge-v{font-size:26px;font-weight:800;fill:var(--ink)}.gauge-l{font-size:10px;fill:var(--mute)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--soft);color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+ font-size:10px;padding:8px 10px;border-bottom:2px solid var(--line);position:sticky}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.tbl tbody tr:hover{background:var(--soft)}
+.tbl tfoot td{padding:8px 10px;font-weight:700;background:var(--soft);border-top:2px solid var(--line)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.badge--good{background:#e4f6ec;color:#1f8a4c}.badge--warn{background:#fdf0dc;color:#b5730f}
+.badge--bad{background:#fce8ec;color:#c0334b}.badge--info{background:#e7efff;color:#2456c9}
+.badge--neutral{background:#eef1f6;color:#59637a}.badge--dark{background:#31405c;color:#fff}
+.ibar{position:relative;background:var(--soft);border-radius:5px;height:16px;overflow:hidden;min-width:80px}
+.ibar__f{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.ibar__l{position:relative;font-size:10px;font-weight:700;padding-left:6px;line-height:16px;color:var(--ink)}
+/* callouts */
+.callout{border-left:4px solid var(--accent);background:var(--soft);border-radius:0 9px 9px 0;padding:13px 16px;font-size:12.5px}
+.callout b{color:var(--accent)}
+.callout--good{border-color:#2fa96b}.callout--warn{border-color:#e79a26}.callout--bad{border-color:#d1495b}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:600}
+.note{font-size:11px;color:var(--mute);font-style:italic;margin-top:8px}
+.lead{font-size:13.5px;line-height:1.6}
+.lead b{color:var(--accent)}
+ul.tick{list-style:none;padding:0;margin:6px 0}
+ul.tick li{padding:4px 0 4px 22px;position:relative;font-size:12.5px;border-bottom:1px dashed var(--line)}
+ul.tick li::before{content:"\25B8";position:absolute;left:4px;color:var(--accent);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hero-num{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}
+.hero-cap{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+@media(max-width:1100px){.g4,.kpis{grid-template-columns:repeat(2,1fr)}.g3,.kpis6{grid-template-columns:repeat(3,1fr)}
+ .g2,.two{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}
+ .side__foot{display:none}}
+@media print{.side{display:none}.app{grid-template-columns:1fr}.card{break-inside:avoid}}
+</style></head>
+<body><div class="app">
+<aside class="side">
+ <div class="side__brand">Integrated C-Suite Decision Package</div>
+ <div class="side__tag">Grand Finale · All Three Skills Combined</div>
+ <a href="#exec" class="nav__i" data-sec="exec">CEO Executive Summary</a><a href="#scorecard" class="nav__i" data-sec="scorecard">Decision Scorecard</a><a href="#clinical" class="nav__i" data-sec="clinical">Clinical &amp; Regulatory</a><a href="#market" class="nav__i" data-sec="market">Market Opportunity</a><a href="#competitor" class="nav__i" data-sec="competitor">Competitor &amp; Payer</a><a href="#portfolio" class="nav__i" data-sec="portfolio">Portfolio Fit</a><a href="#financials" class="nav__i" data-sec="financials">Financials &amp; ROI</a><a href="#risk" class="nav__i" data-sec="risk">Risk Register</a><a href="#ai" class="nav__i" data-sec="ai">AI &amp; Digital</a><a href="#roadmap" class="nav__i" data-sec="roadmap">Implementation Roadmap</a><a href="#plan" class="nav__i" data-sec="plan">30-60-90 Plan</a><a href="#threeyear" class="nav__i" data-sec="threeyear">3-Year Roadmap</a><a href="#execdash" class="nav__i" data-sec="execdash">Dashboard Spec</a><a href="#board" class="nav__i" data-sec="board">Board Recommendation</a>
+ <div class="side__foot">Executive Leadership Team decision package · Clinical × Market × Strategy · Integrated Go/No-Go · Generated with Claude Code</div>
+</aside>
+<div class="main">
+ <header class="top">
+   <div class="top__kick">Grand Finale · All Three Skills Combined</div>
+   <h1 class="top__h">Integrated C-Suite Decision Package</h1>
+   <div class="top__s">Grand Finale — evidence integrated across clinical development, commercial strategy and enterprise operations into one Go/No-Go for a novel therapy launch (Project NOVATRA).</div>
+   <div class="top__brand">Executive Leadership Team decision package · Clinical × Market × Strategy · Integrated Go/No-Go · Generated with Claude Code</div>
+ </header>
+ <div class="wrap"><section class="sec" id="exec">
+      <div class="sec__h"><span class="sec__n">01</span><h2 class="sec__t">CEO Executive Summary</h2></div>
+      <div class="sec__d">Unified C-suite decision package for Project NOVATRA — clinical, commercial and enterprise evidence on one page</div><div class="kpis" style="margin-bottom:16px"><div class="kpi kpi--warn">
+      <div class="kpi__label">Integrated Decision</div>
+      <div class="kpi__value">58/100</div>
+      <div class="kpi__sub">CONDITIONAL GO</div>
+    </div><div class="kpi kpi--warn">
+      <div class="kpi__label">Clinical / Regulatory</div>
+      <div class="kpi__value">55/100</div>
+      <div class="kpi__sub">efficacy-gated</div>
+    </div><div class="kpi kpi--good">
+      <div class="kpi__label">Market Opportunity</div>
+      <div class="kpi__value">51/100</div>
+      <div class="kpi__sub">Oncology lead</div>
+    </div><div class="kpi kpi--good">
+      <div class="kpi__label">Strategic Fit</div>
+      <div class="kpi__value">49/100</div>
+      <div class="kpi__sub">portfolio-aligned</div>
+    </div><div class="kpi kpi--good">
+      <div class="kpi__label">Financial Return</div>
+      <div class="kpi__value">75/100</div>
+      <div class="kpi__sub">116% blended ROI</div>
+    </div><div class="kpi kpi--info">
+      <div class="kpi__label">Addressable Market</div>
+      <div class="kpi__value">$227B</div>
+      <div class="kpi__sub">13.0% CAGR</div>
+    </div><div class="kpi kpi--info">
+      <div class="kpi__label">Enterprise Revenue</div>
+      <div class="kpi__value">$75.6B</div>
+      <div class="kpi__sub">25% EBITDA</div>
+    </div><div class="kpi kpi--bad">
+      <div class="kpi__label">Key Risk</div>
+      <div class="kpi__value">d=0.04</div>
+      <div class="kpi__sub">efficacy magnitude</div>
+    </div></div><div class="card ">
+<p class="lead"><b>To the Executive Leadership Team —</b> integrating evidence across clinical development,
+commercial strategy and enterprise operations, <b>Project NOVATRA</b> earns a <b style="color:#c9a227">CONDITIONAL GO</b>
+(58/100). The commercial and strategic case is <b>strong</b>: a $227B addressable
+market growing 13.0%, a well-fitting 25%-Star portfolio, and 116% blended
+enterprise ROI. The <b>binding constraint is clinical</b>: the lead asset is statistically significant but the
+effect size is negligible (Cohen&#39;s d=0.04), so the decision hinges on whether the efficacy magnitude
+can be strengthened before filing.</p>
+<div class="grid g3" style="margin-top:14px">
+  <div class="card "><div class="card__t">What is compelling</div><b style='color:#2fa96b'>Market &amp; money.</b> Oncology is the most attractive TA (opp 6855), safety is clean (SAE balanced across arms, p=0.68), and the portfolio economics support launch investment.</div>
+  <div class="card "><div class="card__t">What is gating</div><b style='color:#c0334b'>Efficacy magnitude.</b> High-dose vs placebo is significant (p=0.002) but clinically negligible (d=0.04, ~1.3 pts / 100). A launch cannot rest on a p-value alone.</div>
+  <div class="card "><div class="card__t">The decision</div><b style='color:#c9a227'>Conditional.</b> Proceed with launch readiness in parallel, but gate the filing on a pre-specified efficacy re-analysis and a benefit-risk that clears a minimum clinically important difference.</div>
+</div></div>
+    </section><section class="sec" id="scorecard">
+      <div class="sec__h"><span class="sec__n">02</span><h2 class="sec__t">Integrated Decision Scorecard</h2></div>
+      <div class="sec__d">Four evidence dimensions, weighted into one Go/No-Go</div><div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <div><svg class="gauge" viewBox="0 0 170 132.6"><path d="M 17.0 112.2 A 68.0 68.0 0 0 1 153.0 112.2" fill="none" stroke="#e6e9ef" stroke-width="12" stroke-linecap="round"/><path d="M 17.0 112.2 A 68.0 68.0 0 0 1 101.9 46.3" fill="none" stroke="#c9a227" stroke-width="12" stroke-linecap="round"/><text x="85.0" y="106.2" text-anchor="middle" class="gauge-v">58</text><text x="85.0" y="128.2" text-anchor="middle" class="gauge-l">Integrated score</text></svg></div>
+      <div style="flex:1;min-width:300px"><div class="card "><div class="card__t">Dimension scores (weighted)</div><table class="tbl "><thead><tr><th style="text-align:left">Dimension</th><th style="text-align:right">Score</th><th style="text-align:right">Weight</th><th style="text-align:right">Contribution</th><th style="text-align:center">Read</th></tr></thead><tbody><tr><td style="text-align:left">Clinical / Regulatory</td><td style="text-align:right">55/100</td><td style="text-align:right">30%</td><td style="text-align:right">16.5</td><td style="text-align:center"><span class="badge badge--warn">Adequate</span></td></tr><tr><td style="text-align:left">Market Opportunity</td><td style="text-align:right">51/100</td><td style="text-align:right">25%</td><td style="text-align:right">12.8</td><td style="text-align:center"><span class="badge badge--warn">Adequate</span></td></tr><tr><td style="text-align:left">Strategic Fit</td><td style="text-align:right">49/100</td><td style="text-align:right">20%</td><td style="text-align:right">9.8</td><td style="text-align:center"><span class="badge badge--bad">Weak</span></td></tr><tr><td style="text-align:left">Financial Return</td><td style="text-align:right">75/100</td><td style="text-align:right">25%</td><td style="text-align:right">18.8</td><td style="text-align:center"><span class="badge badge--good">Strong</span></td></tr></tbody><tfoot><tr><td style="text-align:left">INTEGRATED</td><td style="text-align:right">58/100</td><td style="text-align:right">100%</td><td style="text-align:right">58</td><td style="text-align:center"><span class="badge badge--warn">CONDITIONAL GO</span></td></tr></tfoot></table></div></div>
+    </div>
+    <div class="card "><div class="card__t">Dimension radar</div><div class="donut-wrap" style="flex-direction:column"><svg class="chart" viewBox="0 0 340 340" style="max-width:340px"><polygon points="170.0,141.1 198.9,170.0 170.0,198.9 141.1,170.0" fill="none" stroke="#e6e9ef"/><polygon points="170.0,112.2 227.8,170.0 170.0,227.8 112.2,170.0" fill="none" stroke="#e6e9ef"/><polygon points="170.0,83.3 256.7,170.0 170.0,256.7 83.3,170.0" fill="none" stroke="#e6e9ef"/><polygon points="170.0,54.4 285.6,170.0 170.0,285.6 54.4,170.0" fill="none" stroke="#e6e9ef"/><line x1="170.0" y1="170.0" x2="170.0" y2="54.4" stroke="#e6e9ef"/><text x="170.0" y="41.4" text-anchor="middle" class="cat">Clinical/Regulatory</text><line x1="170.0" y1="170.0" x2="285.6" y2="170.0" stroke="#e6e9ef"/><text x="301.6" y="173.0" text-anchor="start" class="cat">Market Opportunity</text><line x1="170.0" y1="170.0" x2="170.0" y2="285.6" stroke="#e6e9ef"/><text x="170.0" y="304.6" text-anchor="middle" class="cat">Strategic Fit</text><line x1="170.0" y1="170.0" x2="54.4" y2="170.0" stroke="#e6e9ef"/><text x="38.4" y="173.0" text-anchor="end" class="cat">Financial Return</text><polygon points="170.0,106.4 229.0,170.0 170.0,226.6 83.3,170.0" fill="#2f6df0" fill-opacity="0.14" stroke="#2f6df0" stroke-width="2"/></svg></div></div>
+    </section><section class="sec" id="clinical">
+      <div class="sec__h"><span class="sec__n">03</span><h2 class="sec__t">Clinical Efficacy, Safety &amp; Regulatory Readiness</h2></div>
+      <div class="sec__d">Lead-asset evidence from the 30,000-subject integrated trial database</div><div class="kpis" style="margin-bottom:14px">
+      <div class="kpi kpi--warn">
+      <div class="kpi__label">Efficacy Δ (High vs PBO)</div>
+      <div class="kpi__value">+1.28</div>
+      <div class="kpi__sub">p=0.002</div>
+    </div>
+      <div class="kpi kpi--bad">
+      <div class="kpi__label">Effect size</div>
+      <div class="kpi__value">d=0.04</div>
+      <div class="kpi__sub">negligible (<0.2)</div>
+    </div>
+      <div class="kpi kpi--good">
+      <div class="kpi__label">SAE balance</div>
+      <div class="kpi__value">p=0.68</div>
+      <div class="kpi__sub">no arm signal</div>
+    </div>
+      <div class="kpi kpi--good">
+      <div class="kpi__label">Data completeness</div>
+      <div class="kpi__value">99.1%</div>
+      <div class="kpi__sub">readiness 82/100</div>
+    </div>
+    </div>
+    <div class="grid g2">
+      <div class="card "><div class="card__t">Efficacy by arm</div><div class="card__d">Means differ by ~1 point on a 0–100 scale — statistically significant, clinically negligible</div><svg class="chart" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid meet"><line x1="46" y1="18.0" x2="546" y2="18.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="21.0" text-anchor="end" class="ax">56.7</text><line x1="46" y1="67.0" x2="546" y2="67.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="70.0" text-anchor="end" class="ax">42.5</text><line x1="46" y1="116.0" x2="546" y2="116.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="119.0" text-anchor="end" class="ax">28.3</text><line x1="46" y1="165.0" x2="546" y2="165.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="168.0" text-anchor="end" class="ax">14.2</text><line x1="46" y1="214.0" x2="546" y2="214.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="217.0" text-anchor="end" class="ax">0.0</text><rect x="77.7" y="43.4" width="103.3" height="170.6" rx="3" fill="#12365c"><title>Placebo: 49.3</title></rect><text x="129.3" y="38.4" text-anchor="middle" class="val">49.3</text><rect x="244.3" y="41.0" width="103.3" height="173.0" rx="3" fill="#12365c"><title>Low Dose: 50.0</title></rect><text x="296.0" y="36.0" text-anchor="middle" class="val">50.0</text><rect x="411.0" y="39.0" width="103.3" height="175.0" rx="3" fill="#12365c"><title>High Dose: 50.6</title></rect><text x="462.7" y="34.0" text-anchor="middle" class="val">50.6</text><text x="129.3" y="230.0" text-anchor="middle" class="cat">Placebo</text><text x="296.0" y="230.0" text-anchor="middle" class="cat">Low Dose</text><text x="462.7" y="230.0" text-anchor="middle" class="cat">High Dose</text></svg></div>
+      <div class="card "><div class="card__t">Regulatory readiness</div><table class="tbl "><thead><tr><th style="text-align:left">Control</th><th style="text-align:center">Status</th></tr></thead><tbody><tr><td style="text-align:left">HIPAA de-identified</td><td style="text-align:center"><span class="badge badge--good">100%</span></td></tr><tr><td style="text-align:left">GCP site pass</td><td style="text-align:center"><span class="badge badge--warn">50%</span></td></tr><tr><td style="text-align:left">Data completeness</td><td style="text-align:center"><span class="badge badge--good">99%</span></td></tr><tr><td style="text-align:left">Protocol adherence</td><td style="text-align:center"><span class="badge badge--warn">50%</span></td></tr><tr><td style="text-align:left">Safety signal</td><td style="text-align:center"><span class="badge badge--good">None (balanced)</span></td></tr></tbody></table><div class="callout callout-warn" style="margin-top:10px;border-color:#e79a26">Regulatory-ready on integrity &amp; safety; the gate is <b>efficacy magnitude</b> (d=0.04). See Dashboard 1 for the full estimand strategy.</div></div>
+    </div>
+    </section><section class="sec" id="market">
+      <div class="sec__h"><span class="sec__n">04</span><h2 class="sec__t">Market Attractiveness &amp; Launch Opportunity</h2></div>
+      <div class="sec__d">Where Oncology launches into, and how big the prize is</div><div class="kpis" style="margin-bottom:14px">
+      <div class="kpi kpi--info">
+      <div class="kpi__label">TAM</div>
+      <div class="kpi__value">$227B</div>
+      <div class="kpi__sub">total addressable</div>
+    </div>
+      <div class="kpi kpi--info">
+      <div class="kpi__label">SAM</div>
+      <div class="kpi__value">$152B</div>
+      <div class="kpi__sub">reachable</div>
+    </div>
+      <div class="kpi kpi--good">
+      <div class="kpi__label">SOM</div>
+      <div class="kpi__value">$15.1B</div>
+      <div class="kpi__sub">obtainable</div>
+    </div>
+      <div class="kpi kpi--good">
+      <div class="kpi__label">Lead TA</div>
+      <div class="kpi__value">Oncology</div>
+      <div class="kpi__sub">13.1% CAGR</div>
+    </div>
+    </div>
+    <div class="grid g2">
+      <div class="card "><div class="card__t">Therapy-area opportunity</div><div class="card__d">Composite opportunity score</div><svg class="chart" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid meet"><line x1="46" y1="18.0" x2="546" y2="18.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="21.0" text-anchor="end" class="ax">7.7K</text><line x1="46" y1="67.0" x2="546" y2="67.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="70.0" text-anchor="end" class="ax">5.8K</text><line x1="46" y1="116.0" x2="546" y2="116.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="119.0" text-anchor="end" class="ax">3.8K</text><line x1="46" y1="165.0" x2="546" y2="165.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="168.0" text-anchor="end" class="ax">1.9K</text><line x1="46" y1="214.0" x2="546" y2="214.0" stroke="#e6e9ef" stroke-width="1"/><text x="40" y="217.0" text-anchor="end" class="ax">0</text><rect x="65.0" y="39.0" width="62.0" height="175.0" rx="3" fill="#12365c"><title>Oncology: 6,855</title></rect><text x="96.0" y="34.0" text-anchor="middle" class="val">6.9K</text><rect x="165.0" y="73.6" width="62.0" height="140.4" rx="3" fill="#12365c"><title>CV: 5,500</title></rect><text x="196.0" y="68.6" text-anchor="middle" class="val">5.5K</text><rect x="265.0" y="123.1" width="62.0" height="90.9" rx="3" fill="#12365c"><title>Diabetes: 3,559</title></rect><text x="296.0" y="118.1" text-anchor="middle" class="val">3.6K</text><rect x="365.0" y="133.6" width="62.0" height="80.4" rx="3" fill="#12365c"><title>Rare Disease: 3,151</title></rect><text x="396.0" y="128.6" text-anchor="middle" class="val">3.2K</text><rect x="465.0" y="136.8" width="62.0" height="77.2" rx="3" fill="#12365c"><title>Immunology: 3,024</title></rect><text x="496.0" y="131.8" text-anchor="middle" class="val">3.0K</text><text x="96.0" y="230.0" text-anchor="middle" class="cat">Oncology</text><text x="196.0" y="230.0" text-anchor="middle" class="cat">CV</text><text x="296.0" y="230.0" text-anchor="middle" class="cat">Diabetes</text><text x="396.0" y="230.0" text-anchor="middle" class="cat">Rare Disease</text><text x="496.0" y="230.0" text-anchor="middle" class="cat">Immunology</text></svg></div>
+      <div class="card "><div class="card__t">TAM → SAM → SOM</div><svg class="chart" viewBox="0 0 560 106" preserveAspectRatio="xMidYMid meet"><text x="142" y="27.0" text-anchor="end" class="cat">TAM</text><rect x="150" y="12.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="12.0" width="350.0" height="18.0" rx="3" fill="#12365c"><title>TAM: $226.7</title></rect><text x="506.0" y="27.0" class="val">$226.7</text><text x="142" y="57.0" text-anchor="end" class="cat">SAM</text><rect x="150" y="42.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="42.0" width="234.1" height="18.0" rx="3" fill="#0a1c30"><title>SAM: $151.6</title></rect><text x="390.1" y="57.0" class="val">$151.6</text><text x="142" y="87.0" text-anchor="end" class="cat">SOM</text><rect x="150" y="72.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="72.0" width="23.4" height="18.0" rx="3" fill="#2fa96b"><title>SOM: $15.1</title></rect><text x="179.4" y="87.0" class="val">$15.1</text></svg></div>
+    </div>
+    </section><section class="sec" id="competitor">
+      <div class="sec__h"><span class="sec__n">05</span><h2 class="sec__t">Competitor Benchmarking &amp; Payer Landscape</h2></div>
+      <div class="sec__d">Who we compete with, and who pays</div><div class="grid g2">
+      <div class="card "><div class="card__t">Captured revenue by competitor</div><div class="card__d">Novartis leads the tracked universe</div><svg class="chart" viewBox="0 0 560 196" preserveAspectRatio="xMidYMid meet"><text x="142" y="27.0" text-anchor="end" class="cat">Novartis</text><rect x="150" y="12.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="12.0" width="350.0" height="18.0" rx="3" fill="#12365c"><title>Novartis: $7.77</title></rect><text x="506.0" y="27.0" class="val">$7.77</text><text x="142" y="57.0" text-anchor="end" class="cat">Sanofi</text><rect x="150" y="42.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="42.0" width="345.0" height="18.0" rx="3" fill="#12365c"><title>Sanofi: $7.66</title></rect><text x="501.0" y="57.0" class="val">$7.66</text><text x="142" y="87.0" text-anchor="end" class="cat">Pfizer</text><rect x="150" y="72.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="72.0" width="343.7" height="18.0" rx="3" fill="#12365c"><title>Pfizer: $7.63</title></rect><text x="499.7" y="87.0" class="val">$7.63</text><text x="142" y="117.0" text-anchor="end" class="cat">Merck</text><rect x="150" y="102.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="102.0" width="337.4" height="18.0" rx="3" fill="#12365c"><title>Merck: $7.49</title></rect><text x="493.4" y="117.0" class="val">$7.49</text><text x="142" y="147.0" text-anchor="end" class="cat">Roche</text><rect x="150" y="132.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="132.0" width="336.9" height="18.0" rx="3" fill="#12365c"><title>Roche: $7.48</title></rect><text x="492.9" y="147.0" class="val">$7.48</text><text x="142" y="177.0" text-anchor="end" class="cat">AstraZeneca</text><rect x="150" y="162.0" width="350.0" height="18.0" rx="3" fill="#e6e9ef" opacity="0.5"/><rect x="150" y="162.0" width="334.2" height="18.0" rx="3" fill="#12365c"><title>AstraZeneca: $7.42</title></rect><text x="490.2" y="177.0" class="val">$7.42</text></svg></div>
+      <div class="card "><div class="card__t">Payer mix</div><div class="donut-wrap"><svg class="donut" viewBox="0 0 210 210"><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#2f6df0" stroke-width="34" stroke-dasharray="173.72 341.51" stroke-dashoffset="0.00" transform="rotate(-90 105.0 105.0)"><title>Private: 10,115 (33.7%)</title></circle><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#12b3a6" stroke-width="34" stroke-dasharray="170.85 344.37" stroke-dashoffset="-173.72" transform="rotate(-90 105.0 105.0)"><title>Government: 9,948 (33.2%)</title></circle><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#f5a623" stroke-width="34" stroke-dasharray="170.66 344.56" stroke-dashoffset="-344.56" transform="rotate(-90 105.0 105.0)"><title>Mixed: 9,937 (33.1%)</title></circle><text x="105.0" y="103.0" text-anchor="middle" class="donut-c">33%</text><text x="105.0" y="121.0" text-anchor="middle" class="donut-s">high launch-risk</text></svg><div class="donut-legend"><div class="lg"><span class="lg__d" style="background:#2f6df0"></span>Private <b>34%</b></div><div class="lg"><span class="lg__d" style="background:#12b3a6"></span>Government <b>33%</b></div><div class="lg"><span class="lg__d" style="background:#f5a623"></span>Mixed <b>33%</b></div></div></div></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Access read:</b> government payers are material in this market, so
+    a differentiated value/HEOR story is required. With efficacy marginal (§03), <b>access risk is elevated</b> —
+    payers reward magnitude of benefit, and a ~1-point endpoint gain is a weak negotiating position.</div>
+    </section><section class="sec" id="portfolio">
+      <div class="sec__h"><span class="sec__n">06</span><h2 class="sec__t">Portfolio Fit — BCG &amp; GE-McKinsey</h2></div>
+      <div class="sec__d">Does Project NOVATRA fit the enterprise portfolio?</div><div class="grid g2">
+      <div class="card "><div class="card__t">Enterprise BCG revenue mix</div><div class="donut-wrap"><svg class="donut" viewBox="0 0 210 210"><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#2f6df0" stroke-width="34" stroke-dasharray="128.61 386.61" stroke-dashoffset="0.00" transform="rotate(-90 105.0 105.0)"><title>Star: 18,866 (25.0%)</title></circle><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#12b3a6" stroke-width="34" stroke-dasharray="131.23 383.99" stroke-dashoffset="-128.61" transform="rotate(-90 105.0 105.0)"><title>Cash Cow: 19,250 (25.5%)</title></circle><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#f5a623" stroke-width="34" stroke-dasharray="128.60 386.63" stroke-dashoffset="-259.85" transform="rotate(-90 105.0 105.0)"><title>Question Mark: 18,863 (25.0%)</title></circle><circle cx="105.0" cy="105.0" r="82.0" fill="none" stroke="#e0567a" stroke-width="34" stroke-dasharray="126.78 388.44" stroke-dashoffset="-388.44" transform="rotate(-90 105.0 105.0)"><title>Dog: 18,597 (24.6%)</title></circle><text x="105.0" y="103.0" text-anchor="middle" class="donut-c">25%</text><text x="105.0" y="121.0" text-anchor="middle" class="donut-s">Stars</text></svg><div class="donut-legend"><div class="lg"><span class="lg__d" style="background:#2f6df0"></span>Star <b>25%</b></div><div class="lg"><span class="lg__d" style="background:#12b3a6"></span>Cash Cow <b>25%</b></div><div class="lg"><span class="lg__d" style="background:#f5a623"></span>Question Mark <b>25%</b></div><div class="lg"><span class="lg__d" style="background:#e0567a"></span>Dog <b>25%</b></div></div></div></div>
+      <div class="card "><div class="card__t">GE-McKinsey — client business units</div><svg class="chart" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid meet"><rect x="54" y="18" width="225.0" height="158.0" fill="#fff6e8"/><rect x="279.0" y="18" width="225.0" height="158.0" fill="#eafaf4"/><rect x="54" y="176.0" width="225.0" height="158.0" fill="#fdeef2"/><rect x="279.0" y="176.0" width="225.0" height="158.0" fill="#fff6e8"/><line x1="279.0" y1="18" x2="279.0" y2="334" stroke="#c4ccd8"/><line x1="54" y1="176.0" x2="504" y2="176.0" stroke="#c4ccd8"/><text x="62.0" y="34.0" text-anchor="start" class="quad">Selective</text><text x="496.0" y="34.0" text-anchor="end" class="quad">Invest / Grow</text><text x="62.0" y="326.0" text-anchor="start" class="quad">Harvest / Exit</text><text x="496.0" y="326.0" text-anchor="end" class="quad">Selective</text><circle cx="504.0" cy="18.0" r="23.9" fill="#12365c" fill-opacity="0.6" stroke="#12365c" stroke-width="1.4"><title>Biotech X</title></circle><text x="504.0" y="-9.9" text-anchor="middle" class="bub" fill="#1f2733">Biote</text><circle cx="504.0" cy="18.0" r="23.4" fill="#12365c" fill-opacity="0.6" stroke="#12365c" stroke-width="1.4"><title>Generic Z</title></circle><text x="504.0" y="-9.4" text-anchor="middle" class="bub" fill="#1f2733">Gener</text><circle cx="504.0" cy="18.0" r="23.6" fill="#12365c" fill-opacity="0.6" stroke="#12365c" stroke-width="1.4"><title>Global Pharma A</title></circle><text x="504.0" y="-9.6" text-anchor="middle" class="bub" fill="#1f2733">Globa</text><circle cx="504.0" cy="18.0" r="23.6" fill="#12365c" fill-opacity="0.6" stroke="#12365c" stroke-width="1.4"><title>Global Pharma B</title></circle><text x="504.0" y="-9.6" text-anchor="middle" class="bub" fill="#1f2733">Globa</text><circle cx="504.0" cy="18.0" r="23.4" fill="#12365c" fill-opacity="0.6" stroke="#12365c" stroke-width="1.4"><title>MedTech Y</title></circle><text x="504.0" y="-9.4" text-anchor="middle" class="bub" fill="#1f2733">MedTe</text><text x="279.0" y="374.0" text-anchor="middle" class="axtitle">Competitive strength &#8594;</text><text x="16" y="176.0" text-anchor="middle" class="axtitle" transform="rotate(-90 16 176.0)">Market attractiveness &#8594;</text></svg></div>
+    </div>
+    <div class="callout callout-good" style="margin-top:14px;border-color:#2fa96b"><b>Fit verdict: strong.</b>
+    Project NOVATRA targets Oncology — a high-attractiveness space — and the enterprise already carries a
+    25% Star-weighted book with 50/100 competitive strength. The asset would enter as a
+    <b>Question Mark with Star potential</b>, contingent on the §03 efficacy gate.</div>
+    </section><section class="sec" id="financials">
+      <div class="sec__h"><span class="sec__n">07</span><h2 class="sec__t">Financial Projections, ROI &amp; Investment Scenarios</h2></div>
+      <div class="sec__d">Five-year launch economics for Project NOVATRA</div><div class="grid g2">
+      <div class="card "><div class="card__t">Revenue vs. investment ($B)</div><div class="card__d">S-curve uptake against launch investment</div><svg class="chart" viewBox="0 0 560 280" preserveAspectRatio="xMidYMid meet"><rect x="48.0" y="6" width="11" height="11" rx="2" fill="#2f6df0"/><text x="64.0" y="15" class="cat">Net revenue</text><rect x="153.2" y="6" width="11" height="11" rx="2" fill="#12b3a6"/><text x="169.2" y="15" class="cat">Investment</text><line x1="48" y1="30.0" x2="546" y2="30.0" stroke="#e6e9ef"/><text x="42" y="33.0" text-anchor="end" class="ax">$2.33</text><line x1="48" y1="81.0" x2="546" y2="81.0" stroke="#e6e9ef"/><text x="42" y="84.0" text-anchor="end" class="ax">$1.74</text><line x1="48" y1="132.0" x2="546" y2="132.0" stroke="#e6e9ef"/><text x="42" y="135.0" text-anchor="end" class="ax">$1.16</text><line x1="48" y1="183.0" x2="546" y2="183.0" stroke="#e6e9ef"/><text x="42" y="186.0" text-anchor="end" class="ax">$0.58</text><line x1="48" y1="234.0" x2="546" y2="234.0" stroke="#e6e9ef"/><text x="42" y="237.0" text-anchor="end" class="ax">$0.00</text><rect x="58.0" y="221.7" width="36.7" height="12.3" rx="2" fill="#2f6df0"><title>Net revenue · 2026: $0.14</title></rect><rect x="97.8" y="55.1" width="36.7" height="178.9" rx="2" fill="#12b3a6"><title>Investment · 2026: $2.04</title></rect><text x="97.8" y="250.0" text-anchor="middle" class="cat">2026</text><rect x="157.6" y="204.2" width="36.7" height="29.8" rx="2" fill="#2f6df0"><title>Net revenue · 2027: $0.34</title></rect><rect x="197.4" y="114.7" width="36.7" height="119.3" rx="2" fill="#12b3a6"><title>Investment · 2027: $1.36</title></rect><text x="197.4" y="250.0" text-anchor="middle" class="cat">2027</text><rect x="257.2" y="186.6" width="36.7" height="47.4" rx="2" fill="#2f6df0"><title>Net revenue · 2028: $0.54</title></rect><rect x="297.0" y="154.2" width="36.7" height="79.8" rx="2" fill="#12b3a6"><title>Investment · 2028: $0.91</title></rect><text x="297.0" y="250.0" text-anchor="middle" class="cat">2028</text><rect x="356.8" y="172.6" width="36.7" height="61.4" rx="2" fill="#2f6df0"><title>Net revenue · 2029: $0.70</title></rect><rect x="396.6" y="174.4" width="36.7" height="59.6" rx="2" fill="#12b3a6"><title>Investment · 2029: $0.68</title></rect><text x="396.6" y="250.0" text-anchor="middle" class="cat">2029</text><rect x="456.4" y="162.1" width="36.7" height="71.9" rx="2" fill="#2f6df0"><title>Net revenue · 2030: $0.82</title></rect><rect x="496.2" y="184.0" width="36.7" height="50.0" rx="2" fill="#12b3a6"><title>Investment · 2030: $0.57</title></rect><text x="496.2" y="250.0" text-anchor="middle" class="cat">2030</text></svg></div>
+      <div class="card "><div class="card__t">Cumulative cash flow ($B)</div><div class="card__d">Breakeven where the line crosses zero</div><svg class="chart" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid meet"><line x1="50" y1="26.0" x2="544" y2="26.0" stroke="#e6e9ef"/><text x="44" y="29.0" text-anchor="end" class="ax">$-2.09</text><line x1="50" y1="84.0" x2="544" y2="84.0" stroke="#e6e9ef"/><text x="44" y="87.0" text-anchor="end" class="ax">$-2.39</text><line x1="50" y1="142.0" x2="544" y2="142.0" stroke="#e6e9ef"/><text x="44" y="145.0" text-anchor="end" class="ax">$-2.69</text><line x1="50" y1="200.0" x2="544" y2="200.0" stroke="#e6e9ef"/><text x="44" y="203.0" text-anchor="end" class="ax">$-2.99</text><line x1="50" y1="258.0" x2="544" y2="258.0" stroke="#e6e9ef"/><text x="44" y="261.0" text-anchor="end" class="ax">$-3.29</text><text x="50.0" y="274.0" text-anchor="middle" class="ax">2026</text><text x="173.5" y="274.0" text-anchor="middle" class="ax">2027</text><text x="297.0" y="274.0" text-anchor="middle" class="ax">2028</text><text x="420.5" y="274.0" text-anchor="middle" class="ax">2029</text><text x="544.0" y="274.0" text-anchor="middle" class="ax">2030</text><polygon points="50.0,-10.7 173.5,186.5 297.0,258.0 420.5,254.1 544.0,205.8 544.0,258.0 50.0,258.0" fill="#2f6df0" fill-opacity="0.10"/><polyline points="50.0,-10.7 173.5,186.5 297.0,258.0 420.5,254.1 544.0,205.8" fill="none" stroke="#2f6df0" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50.0" cy="-10.7" r="3.1" fill="#fff" stroke="#2f6df0" stroke-width="1.8"><title>Cumulative CF: $-1.90</title></circle><circle cx="173.5" cy="186.5" r="3.1" fill="#fff" stroke="#2f6df0" stroke-width="1.8"><title>Cumulative CF: $-2.92</title></circle><circle cx="297.0" cy="258.0" r="3.1" fill="#fff" stroke="#2f6df0" stroke-width="1.8"><title>Cumulative CF: $-3.29</title></circle><circle cx="420.5" cy="254.1" r="3.1" fill="#fff" stroke="#2f6df0" stroke-width="1.8"><title>Cumulative CF: $-3.27</title></circle><circle cx="544.0" cy="205.8" r="3.1" fill="#fff" stroke="#2f6df0" stroke-width="1.8"><title>Cumulative CF: $-3.02</title></circle></svg></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card "><div class="card__t">Peak revenue (Yr5)</div><div class="hero-num" style="color:#2fa96b">$0.82B</div><div class="hero-cap">36% peak share of SOM</div></div>
+      <div class="card "><div class="card__t">Enterprise ROI</div><div class="hero-num" style="color:#12365c">116%</div><div class="hero-cap">blended portfolio benchmark</div></div>
+      <div class="card "><div class="card__t">Break-even</div><div class="hero-num" style="color:#c9a227">beyond Yr5</div><div class="hero-cap">cumulative cash-flow positive</div></div>
+    </div>
+    <div class="note">Illustrative launch model: net revenue = peak × S-curve uptake; investment front-loaded. A committee model would add gross-to-net, COGS and probability-of-success weighting.</div>
+    </section><section class="sec" id="risk">
+      <div class="sec__h"><span class="sec__n">08</span><h2 class="sec__t">Enterprise Risk Register &amp; Mitigation</h2></div>
+      <div class="sec__d">Cross-domain risks with probability, impact, mitigation and owner</div><div class="card "><div class="card__t">Integrated risk register</div><table class="tbl "><thead><tr><th style="text-align:left">Risk</th><th style="text-align:center">Prob.</th><th style="text-align:center">Impact</th><th style="text-align:left">Mitigation</th><th style="text-align:left">Owner</th></tr></thead><tbody><tr><td style="text-align:left">Efficacy magnitude below MCID</td><td style="text-align:center"><span class="badge badge--bad">High</span></td><td style="text-align:center"><span class="badge badge--bad">Critical</span></td><td style="text-align:left">Pre-specified re-analysis + biomarker-enriched subpopulation; gate filing</td><td style="text-align:left">CMO</td></tr><tr><td style="text-align:left">Payer rejection on weak benefit</td><td style="text-align:center"><span class="badge badge--bad">High</span></td><td style="text-align:center"><span class="badge badge--bad">High</span></td><td style="text-align:left">Early HEOR + value-based contracting; managed-entry agreement</td><td style="text-align:left">Market Access</td></tr><tr><td style="text-align:left">Patent cliff exposure (2028)</td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:center"><span class="badge badge--bad">High</span></td><td style="text-align:left">Lifecycle-management filings ahead of 2028; formulation strategy</td><td style="text-align:left">CSO</td></tr><tr><td style="text-align:left">GCP site quality (Review-flagged)</td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:left">CAPA + targeted SDV on high-risk sites (RBM)</td><td style="text-align:left">Head of Clin Ops</td></tr><tr><td style="text-align:left">Data-quality (SAE anomaly)</td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:left">Source-data verification & reconciliation before lock</td><td style="text-align:left">Data Management</td></tr><tr><td style="text-align:left">Digital/AI capability gap</td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:left">Fund enterprise AI program; close maturity gap</td><td style="text-align:left">CDO</td></tr><tr><td style="text-align:left">Competitive entry / share erosion</td><td style="text-align:center"><span class="badge badge--warn">Medium</span></td><td style="text-align:center"><span class="badge badge--bad">High</span></td><td style="text-align:left">Differentiate on access & real-world evidence</td><td style="text-align:left">CCO</td></tr></tbody></table></div>
+    </section><section class="sec" id="ai">
+      <div class="sec__h"><span class="sec__n">09</span><h2 class="sec__t">AI &amp; Digital Transformation Opportunities</h2></div>
+      <div class="sec__d">Cross-functional AI value map</div><div class="grid g2">
+      <div class="card "><div class="card__t">Digital maturity today</div><svg class="gauge" viewBox="0 0 170 132.6"><path d="M 17.0 112.2 A 68.0 68.0 0 0 1 153.0 112.2" fill="none" stroke="#e6e9ef" stroke-width="12" stroke-linecap="round"/><path d="M 17.0 112.2 A 68.0 68.0 0 0 1 106.1 47.5" fill="none" stroke="#12365c" stroke-width="12" stroke-linecap="round"/><text x="85.0" y="106.2" text-anchor="middle" class="gauge-v">60</text><text x="85.0" y="128.2" text-anchor="middle" class="gauge-l">3.0/5 maturity</text></svg></div>
+      <div class="card "><div class="card__t">AI value map by function</div><ul class="tick"><li><b>R&amp;D:</b> AI trial design, synthetic control arms, biomarker discovery to rescue the efficacy signal.</li><li><b>Medical:</b> automated safety signal detection &amp; literature surveillance.</li><li><b>Commercial:</b> payer analytics, next-best-action, launch-uptake forecasting.</li><li><b>Supply chain:</b> demand sensing &amp; network optimization for launch readiness.</li><li><b>Governance:</b> ISO 42001 / NIST AI RMF, human-in-the-loop for regulated outputs.</li></ul></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Strategic tie-in:</b> AI-enabled biomarker enrichment is the most
+    direct lever on the §03 efficacy gate — identifying a responder subpopulation could convert a negligible
+    all-comers effect into a meaningful targeted one.</div>
+    </section><section class="sec" id="roadmap">
+      <div class="sec__h"><span class="sec__n">10</span><h2 class="sec__t">Cross-Functional Implementation Roadmap</h2></div>
+      <div class="sec__d">R&D · Medical · Commercial · Supply Chain — synchronized to the launch decision</div><div class="grid g2">
+      <div class="card "><div class="card__t">R&D</div><ul class="tick"><li>Pre-specified efficacy re-analysis &amp; estimand robustness.</li><li>Biomarker-enriched subpopulation study.</li><li>Design label-expansion protocol.</li></ul></div>
+      <div class="card "><div class="card__t">Medical Affairs</div><ul class="tick"><li>KOL engagement in Oncology.</li><li>Publication &amp; evidence-generation plan.</li><li>Safety monitoring board stand-up.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card "><div class="card__t">Commercial &amp; Market Access</div><ul class="tick"><li>Early payer advisory + HEOR dossier.</li><li>Value-based / managed-entry contracting.</li><li>Launch-readiness &amp; uptake model.</li></ul></div>
+      <div class="card "><div class="card__t">Supply Chain</div><ul class="tick"><li>Launch supply plan + 4-month safety stock.</li><li>Demand-sensing analytics.</li><li>Serialization &amp; multi-market readiness.</li></ul></div>
+    </div>
+    </section><section class="sec" id="plan">
+      <div class="sec__h"><span class="sec__n">11</span><h2 class="sec__t">30-60-90 Day Execution Plan</h2></div>
+      <div class="sec__d">Immediate moves to de-risk the decision</div><div class="grid g3">
+      <div class="card "><div class="card__t">First 30 days</div><ul class="tick"><li>Charter the integrated launch steering committee.</li><li>Commission the pre-specified efficacy re-analysis.</li><li>Baseline the 12-KPI monitoring framework (§13).</li></ul></div>
+      <div class="card "><div class="card__t">Days 31–60</div><ul class="tick"><li>Payer advisory boards + HEOR model kickoff.</li><li>Biomarker-enrichment feasibility read-out.</li><li>Supply &amp; MSL launch-readiness plans.</li></ul></div>
+      <div class="card "><div class="card__t">Days 61–90</div><ul class="tick"><li><b>Go/No-Go gate:</b> confirm efficacy path before filing commit.</li><li>Lock launch investment envelope.</li><li>Report integrated score movement to the board.</li></ul></div>
+    </div>
+    </section><section class="sec" id="threeyear">
+      <div class="sec__h"><span class="sec__n">12</span><h2 class="sec__t">Three-Year Strategic Roadmap</h2></div>
+      <div class="sec__d">From conditional go to differentiated launch</div><div class="grid g3">
+      <div class="card "><div class="card__t">Year 1 — De-risk & decide</div><ul class="tick"><li>Resolve the efficacy gate (re-analysis / enrichment).</li><li>Regulatory filing if gate clears.</li><li>Secure Day-1 payer access.</li></ul></div>
+      <div class="card "><div class="card__t">Year 2 — Launch & scale</div><ul class="tick"><li>Launch in Oncology; drive uptake curve.</li><li>Real-world evidence generation.</li><li>AI-enabled commercial &amp; supply ops.</li></ul></div>
+      <div class="card "><div class="card__t">Year 3 — Expand & defend</div><ul class="tick"><li>Label / geographic expansion.</li><li>LOE defense ahead of 2028.</li><li>Portfolio reallocation to Star-track.</li></ul></div>
+    </div>
+    </section><section class="sec" id="execdash">
+      <div class="sec__h"><span class="sec__n">13</span><h2 class="sec__t">Executive Dashboard Specification</h2></div>
+      <div class="sec__d">KPIs, visualizations and monitoring cadence for the launch</div><div class="card "><div class="card__t">Board monitoring framework</div><table class="tbl "><thead><tr><th style="text-align:left">KPI</th><th style="text-align:left">Domain</th><th style="text-align:left">Baseline / Target</th><th style="text-align:left">Visualization</th><th style="text-align:center">Cadence</th></tr></thead><tbody><tr><td style="text-align:left">Integrated Go/No-Go score</td><td style="text-align:left">Cross</td><td style="text-align:left">58/100 → ≥70</td><td style="text-align:left">Gauge</td><td style="text-align:center">Monthly</td></tr><tr><td style="text-align:left">Efficacy effect size (d)</td><td style="text-align:left">Clinical</td><td style="text-align:left">0.04 → ≥0.20</td><td style="text-align:left">Forest plot</td><td style="text-align:center">Per readout</td></tr><tr><td style="text-align:left">Regulatory readiness</td><td style="text-align:left">Clinical</td><td style="text-align:left">82 → ≥90</td><td style="text-align:left">Scorecard</td><td style="text-align:center">Monthly</td></tr><tr><td style="text-align:left">Formulary access (% lives)</td><td style="text-align:left">Commercial</td><td style="text-align:left">0 → 60% by M6</td><td style="text-align:left">Trend line</td><td style="text-align:center">Monthly</td></tr><tr><td style="text-align:left">Launch uptake vs curve</td><td style="text-align:left">Commercial</td><td style="text-align:left">— → on-plan</td><td style="text-align:left">S-curve</td><td style="text-align:center">Weekly</td></tr><tr><td style="text-align:left">Peak revenue trajectory</td><td style="text-align:left">Financial</td><td style="text-align:left">0.8B target</td><td style="text-align:left">Waterfall</td><td style="text-align:center">Quarterly</td></tr><tr><td style="text-align:left">Enterprise risk score</td><td style="text-align:left">Strategy</td><td style="text-align:left">51 → <45</td><td style="text-align:left">Heatmap</td><td style="text-align:center">Quarterly</td></tr><tr><td style="text-align:left">Digital maturity</td><td style="text-align:left">Strategy</td><td style="text-align:left">3.0/5 → ≥3.5</td><td style="text-align:left">Bar</td><td style="text-align:center">Half-yearly</td></tr></tbody></table></div>
+    </section><section class="sec" id="board">
+      <div class="sec__h"><span class="sec__n">14</span><h2 class="sec__t">Board Recommendation &amp; Go/No-Go</h2></div>
+      <div class="sec__d">Final integrated recommendation for Project NOVATRA</div><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+      <div><svg class="gauge" viewBox="0 0 170 132.6"><path d="M 17.0 112.2 A 68.0 68.0 0 0 1 153.0 112.2" fill="none" stroke="#e6e9ef" stroke-width="12" stroke-linecap="round"/><path d="M 17.0 112.2 A 68.0 68.0 0 0 1 101.9 46.3" fill="none" stroke="#c9a227" stroke-width="12" stroke-linecap="round"/><text x="85.0" y="106.2" text-anchor="middle" class="gauge-v">58</text><text x="85.0" y="128.2" text-anchor="middle" class="gauge-l">Integrated decision</text></svg></div>
+      <div style="flex:1;min-width:320px"><div class="card "><div class="card__t">Recommendation: CONDITIONAL GO</div>
+        <p class="lead">Approve <b>CONDITIONAL GO</b> for Project NOVATRA: <b>proceed with launch preparation in parallel</b>,
+        but <b>gate the regulatory filing</b> on resolving the efficacy magnitude.</p>
+        <ul class="tick">
+        <li><b>Commercial &amp; strategic case is strong</b> — $227B market, 13.0% growth, strong portfolio fit, 116% enterprise ROI.</li>
+        <li><b>Safety is clean</b> — no differential SAE signal (p=0.68); data is regulatory-grade.</li>
+        <li><b>The one gate:</b> efficacy is statistically significant but clinically negligible (d=0.04). Resolve via pre-specified re-analysis and biomarker enrichment before filing.</li>
+        <li><b>The ask:</b> fund the 90-day de-risking sprint (§11) and a ring-fenced launch envelope, with a hard Go/No-Go gate at day 90.</li>
+        </ul>
+        <div class="callout" style="margin-top:10px;border-color:#c9a227"><b>One-line verdict:</b> the market wants this
+        launch and the enterprise can afford it — the science has to earn it. <b>Conditional go, science-gated.</b></div></div></div>
+    </div>
+    </section></div>
+ <div class="wrap" style="color:var(--mute);font-size:11px;padding-top:10px;border-top:1px solid var(--line);margin-top:10px">Synthesized from all three source datasets (clinical 30,000 subjects · market 30,000 asset-records · strategy 30,000 projects). Dimension scores and the integrated Go/No-Go are transparent weighted composites; the efficacy finding is reported honestly (statistically significant, clinically negligible). Demonstration decision analytic, not investment or regulatory advice.</div>
+</div>
+</div>
+<script>
+const secs=[...document.querySelectorAll('.sec')],navs=[...document.querySelectorAll('.nav__i')];
+const byId=Object.fromEntries(navs.map(n=>[n.dataset.sec,n]));
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){
+ navs.forEach(n=>n.classList.remove('on'));const a=byId[e.target.id];if(a)a.classList.add('on');}});},
+ {rootMargin:'-15% 0px -75% 0px'});
+secs.forEach(s=>io.observe(s));
+</script>
+</body></html>
